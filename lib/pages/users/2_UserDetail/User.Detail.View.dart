@@ -1,4 +1,6 @@
+import 'package:crud/navigator.dart';
 import 'package:crud/pages/users/1_UserList/User.List.Data.dart';
+import 'package:crud/pages/users/2_UserDetail/user.Detail.Ctrl.dart';
 import 'package:flutter/material.dart';
 import 'package:states_rebuilder/scr/state_management/rm.dart';
 
@@ -11,7 +13,36 @@ class UserDetail extends StatelessWidget {
       appBar: AppBar(
         title: const Text('user detail'),
         actions: [
-          IconButton(onPressed: () {}, icon: Icon(Icons.delete)),
+          IconButton(
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    title: Text('confirm'),
+                    content: Text('yakin nihch???'),
+                    actions: [
+                      ElevatedButton(
+                        onPressed: () {
+                          nav.toDialog(Center(child: CircularProgressIndicator()));
+                          deletx();
+                          nav.backUntil('/list');
+                        },
+                        child: Text('ya'),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          nav.back();
+                        },
+                        child: Text('no'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+            icon: Icon(Icons.delete),
+          ),
           SizedBox(width: 8),
         ],
       ),
@@ -31,6 +62,12 @@ class UserDetail extends StatelessWidget {
             ],
           ),
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          nav.to('/edit');
+        },
+        child: Icon(Icons.edit),
       ),
     );
   }

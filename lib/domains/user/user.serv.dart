@@ -5,14 +5,24 @@ import 'package:crud/domains/user/user.prov.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
-Future<void> httpCreate() async {
+Future<User?> httpCreate(User? input) async {
+  if (input == null) {
+    return null;
+  }
   var url = Uri.parse("https://gorest.co.in/public/v2/users");
-  var response = http.post(
+  var response = await http.post(
     url,
     headers: {'Authorization': "Bearer 1f98f16375c47ab440a617b16d17aac59ff883f96e866fc7741821e5bd566774"},
-    body: (),
+    body: {'name': input.name, 'email': input.email, 'gender': input.gender, 'status': input.status},
   );
-  debugPrint(response.toString());
+  var result = response.body;
+  var datadod = jsonDecode(result);
+  var datastring = User.fromMap(datadod);
+  rxUserList.state = [datastring, ...rxUserList.state];
+  rxUserInput.refresh();
+  debugPrint(result);
+
+  return datastring;
 }
 
 Future<List<User>> httpReadBanyak() async {
@@ -21,7 +31,7 @@ Future<List<User>> httpReadBanyak() async {
     url,
     headers: {'Authorization': "Bearer 1f98f16375c47ab440a617b16d17aac59ff883f96e866fc7741821e5bd566774"},
   );
-  debugPrint(response.body.toString());
+  // debugPrint(response.body.toString());
   final data = jsonDecode(response.body);
   List<User> listNew = [];
 
@@ -41,27 +51,48 @@ Future<User> httpReadSatu() async {
     headers: {'Authorization': "Bearer 1f98f16375c47ab440a617b16d17aac59ff883f96e866fc7741821e5bd566774"},
   );
 
-  debugPrint(response.body.toString());
+  // debugPrint(response.body.toString());
   final data = jsonDecode(response.body);
 
   return User.fromMap(data);
 }
 
-Future<void> httpUpdate() async {
-  var url = Uri.parse("https://gorest.co.in/public/v2/users");
-  var response = http.post(
+Future<User?> httpUpdate(User? input) async {
+  if (input == null) {
+    return null;
+  }
+  var id = input.id;
+  var url = Uri.parse("https://gorest.co.in/public/v2/users/$id");
+  var response = await http.put(
     url,
     headers: {'Authorization': "Bearer 1f98f16375c47ab440a617b16d17aac59ff883f96e866fc7741821e5bd566774"},
-    body: (),
+    body: {'name': input.name, 'email': input.email, 'gender': input.gender, 'status': input.status},
   );
-  debugPrint(response.toString());
+  var result = response.body;
+  var datadod = jsonDecode(result);
+  var datastring = User.fromMap(datadod);
+  rxUserDetail.state = datastring;
+  var listx = [...rxUserList.state];
+  var index = listx.indexWhere((element) => element.id == id);
+  listx.removeAt(index);
+  listx.insert(index, datastring);
+  rxUserList.state = listx;
+
+  rxUserInput.refresh();
+  debugPrint(result);
+
+  return datastring;
 }
 
 Future<void> httpDelete() async {
-  var url = Uri.parse("https://gorest.co.in/public/v2/users");
-  var response = http.post(
+  var id = rxSelectedId.state;
+  var url = Uri.parse("https://gorest.co.in/public/v2/users/$id");
+  var response = await http.delete(
     url,
     headers: {'Authorization': "Bearer 1f98f16375c47ab440a617b16d17aac59ff883f96e866fc7741821e5bd566774"},
   );
-  debugPrint(response.toString());
+  var listx = [...rxUserList.state];
+  listx.removeWhere((element) => element.id == id);
+  debugPrint(response.statusCode.toString());
+  rxUserList.state = listx;
 }

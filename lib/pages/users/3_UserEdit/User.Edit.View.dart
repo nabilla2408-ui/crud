@@ -1,4 +1,8 @@
+import 'package:crud/navigator.dart';
+import 'package:crud/pages/users/3_UserEdit/user.edit.ctrl.dart';
+import 'package:crud/pages/users/3_UserEdit/user.edit.data.dart';
 import 'package:flutter/material.dart';
+import 'package:states_rebuilder/states_rebuilder.dart';
 
 class UserEdit extends StatelessWidget {
   const UserEdit({super.key});
@@ -8,7 +12,50 @@ class UserEdit extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('user Edit')),
       body: Center(
-        child: ElevatedButton(child: Text('ganti'), onPressed: () {}),
+        child: Column(
+          spacing: 15,
+          children: [
+            TextField(
+              controller: idctrl,
+              enabled: false,
+              decoration: InputDecoration(label: Text('id'), border: OutlineInputBorder()),
+            ),
+            TextField(
+              controller: namectrl,
+              decoration: InputDecoration(label: Text('name'), border: OutlineInputBorder()),
+            ),
+            TextField(
+              controller: emailctrl,
+              decoration: InputDecoration(label: Text('email'), border: OutlineInputBorder()),
+            ),
+            TextField(
+              controller: genderctrl,
+              decoration: InputDecoration(label: Text('gender'), border: OutlineInputBorder()),
+            ),
+            TextField(
+              controller: statusctrl,
+              decoration: InputDecoration(label: Text('status'), border: OutlineInputBorder()),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                editx();
+              },
+              child: OnBuilder.orElse(
+                listenTo: userupdate,
+                orElse: (data) => Text('submit'),
+                onWaiting: () => CircularProgressIndicator(),
+                sideEffects: SideEffects.onOrElse(
+                  orElse: (data) {
+                    if (data != null) {
+                      reset();
+                      nav.backUntil('/detail');
+                    }
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

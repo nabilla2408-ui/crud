@@ -7,5 +7,6 @@ final rxSelectedId = RM.inject<int>(() => 0);
 
 final rxUserList = RM.injectFuture<List<User>>(() => httpReadBanyak());
 final rxUserDetail = RM.injectFuture<User>(() => httpReadSatu());
-final rxUserUpdate = RM.injectFuture(() => httpUpdate());
+final rxUserUpdate = RM.injectFuture<User?>(() => httpUpdate(rxUserInput.state));
 final rxUserDelete = RM.injectFuture(() => httpDelete());
+final rxUserCreate = RM.injectFuture<User?>(() => httpCreate(rxUserInput.state));
