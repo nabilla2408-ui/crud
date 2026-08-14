@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:states_rebuilder/states_rebuilder.dart';
 
 class UserEdit extends StatelessWidget {
-  const UserEdit({super.key});
+  UserEdit({super.key}) {
+    reset(); // letakann di sini resetnya
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +49,7 @@ class UserEdit extends StatelessWidget {
                 sideEffects: SideEffects.onOrElse(
                   orElse: (data) {
                     if (data != null) {
-                      reset();
+                      // reset();
                       nav.backUntil('/detail');
                     }
                   },
