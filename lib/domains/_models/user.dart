@@ -19,22 +19,41 @@ class User {
   }
 
   Map<String, dynamic> toMap() {
-    return <String, dynamic>{'id': id, 'name': name, 'email': email, 'gender': gender, 'status': status};
+    final result = <String, dynamic>{};
+
+    result.addAll({'id': id});
+    result.addAll({'name': name});
+    result.addAll({'email': email});
+    result.addAll({'gender': gender});
+    result.addAll({'status': status});
+
+    return result;
+  }
+
+  Map<String, dynamic> toMapwithoutid() {
+    final result = <String, dynamic>{};
+
+    result.addAll({'name': name});
+    result.addAll({'email': email});
+    result.addAll({'gender': gender});
+    result.addAll({'status': status});
+
+    return result;
   }
 
   factory User.fromMap(Map<String, dynamic> map) {
     return User(
-      id: (map['id'] ?? 0) as int,
-      name: (map['name'] ?? '') as String,
-      email: (map['email'] ?? '') as String,
-      gender: (map['gender'] ?? '') as String,
-      status: (map['status'] ?? '') as String,
+      id: map['id']?.toInt() ?? 0,
+      name: map['name'] ?? '',
+      email: map['email'] ?? '',
+      gender: map['gender'] ?? '',
+      status: map['status'] ?? '',
     );
   }
 
   String toJson() => json.encode(toMap());
 
-  factory User.fromJson(String source) => User.fromMap(json.decode(source) as Map<String, dynamic>);
+  factory User.fromJson(String source) => User.fromMap(json.decode(source));
 
   @override
   String toString() {
@@ -42,10 +61,11 @@ class User {
   }
 
   @override
-  bool operator ==(covariant User other) {
+  bool operator ==(Object other) {
     if (identical(this, other)) return true;
 
-    return other.id == id &&
+    return other is User &&
+        other.id == id &&
         other.name == name &&
         other.email == email &&
         other.gender == gender &&

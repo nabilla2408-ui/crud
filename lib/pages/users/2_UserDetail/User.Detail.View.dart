@@ -1,6 +1,7 @@
 import 'package:crud/navigator.dart';
 import 'package:crud/pages/users/1_UserList/User.List.Data.dart';
 import 'package:crud/pages/users/2_UserDetail/user.Detail.Ctrl.dart';
+import 'package:crud/pages/users/3_UserEdit/user.edit.ctrl.dart';
 import 'package:flutter/material.dart';
 import 'package:states_rebuilder/scr/state_management/rm.dart';
 
@@ -65,6 +66,7 @@ class UserDetail extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
+          reset();
           nav.to('/edit');
         },
         child: Icon(Icons.edit),

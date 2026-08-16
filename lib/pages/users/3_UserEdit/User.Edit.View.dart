@@ -6,7 +6,7 @@ import 'package:states_rebuilder/states_rebuilder.dart';
 
 class UserEdit extends StatelessWidget {
   UserEdit({super.key}) {
-    reset(); // letakann di sini resetnya
+    // letakann di sini resetnya
   }
 
   @override
@@ -49,8 +49,8 @@ class UserEdit extends StatelessWidget {
                 sideEffects: SideEffects.onOrElse(
                   orElse: (data) {
                     if (data != null) {
-                      // reset();
                       nav.backUntil('/detail');
+                      // userupdate.refresh();
                     }
                   },
                 ),

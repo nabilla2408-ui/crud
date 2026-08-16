@@ -2,97 +2,71 @@ import 'dart:convert';
 
 import 'package:crud/domains/_models/user.dart';
 import 'package:crud/domains/user/user.prov.dart';
-import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:crud/pages/serch/http/http.dart';
 
-Future<User?> httpCreate(User? input) async {
-  if (input == null) {
-    return null;
-  }
-  var url = Uri.parse("https://gorest.co.in/public/v2/users");
-  var response = await http.post(
-    url,
-    headers: {'Authorization': "Bearer 1f98f16375c47ab440a617b16d17aac59ff883f96e866fc7741821e5bd566774"},
-    body: {'name': input.name, 'email': input.email, 'gender': input.gender, 'status': input.status},
-  );
-  var result = response.body;
-  var datadod = jsonDecode(result);
-  var datastring = User.fromMap(datadod);
-  rxUserList.state = [datastring, ...rxUserList.state];
-  rxUserInput.refresh();
-  debugPrint(result);
-
-  return datastring;
-}
-
-Future<List<User>> httpReadBanyak() async {
-  var url = Uri.parse("https://gorest.co.in/public/v2/users");
-  var response = await http.get(
-    url,
-    headers: {'Authorization': "Bearer 1f98f16375c47ab440a617b16d17aac59ff883f96e866fc7741821e5bd566774"},
-  );
-  // debugPrint(response.body.toString());
-  final data = jsonDecode(response.body);
+Future<List<User>> readlist() async {
+  var datajson = await httpGetmany();
+  var datamap = jsonDecode(datajson);
   List<User> listNew = [];
-
-  for (var element in data) {
+  for (var element in datamap) {
     listNew.add(User.fromMap(element));
   }
-  // debugPrint(listNew.toString());
 
   return listNew;
 }
 
-Future<User> httpReadSatu() async {
-  var id = rxSelectedId.state;
-  var url = Uri.parse("https://gorest.co.in/public/v2/users/$id");
-  var response = await http.get(
-    url,
-    headers: {'Authorization': "Bearer 1f98f16375c47ab440a617b16d17aac59ff883f96e866fc7741821e5bd566774"},
-  );
+Future<User> readsingle(String id) async {
+  var datajson = await httpGetsingle(id);
+  var datamap = jsonDecode(datajson);
 
-  // debugPrint(response.body.toString());
-  final data = jsonDecode(response.body);
-
-  return User.fromMap(data);
+  var userx = User.fromMap(datamap);
+  return userx;
 }
 
-Future<User?> httpUpdate(User? input) async {
+Future<User?> create(User? input) async {
   if (input == null) {
     return null;
   }
-  var id = input.id;
-  var url = Uri.parse("https://gorest.co.in/public/v2/users/$id");
-  var response = await http.put(
-    url,
-    headers: {'Authorization': "Bearer 1f98f16375c47ab440a617b16d17aac59ff883f96e866fc7741821e5bd566774"},
-    body: {'name': input.name, 'email': input.email, 'gender': input.gender, 'status': input.status},
-  );
-  var result = response.body;
-  var datadod = jsonDecode(result);
-  var datastring = User.fromMap(datadod);
-  rxUserDetail.state = datastring;
-  var listx = [...rxUserList.state];
-  var index = listx.indexWhere((element) => element.id == id);
-  listx.removeAt(index);
-  listx.insert(index, datastring);
-  rxUserList.state = listx;
-
+  final data = input.toMapwithoutid();
+  final datajson = await httpPost(data);
+  final datamap = jsonDecode(datajson);
+  final createduser = User.fromMap(datamap);
+  rxUserList.state = [createduser, ...rxUserList.state];
   rxUserInput.refresh();
-  debugPrint(result);
+  // debugPrint(result);
 
-  return datastring;
+  return createduser;
 }
 
-Future<void> httpDelete() async {
-  var id = rxSelectedId.state;
-  var url = Uri.parse("https://gorest.co.in/public/v2/users/$id");
-  var response = await http.delete(
-    url,
-    headers: {'Authorization': "Bearer 1f98f16375c47ab440a617b16d17aac59ff883f96e866fc7741821e5bd566774"},
-  );
+Future<User?> update(User? input) async {
+  if (input == null) {
+    return null;
+  }
+  var id = rxSelectedId.state.toString();
+  final data = input.toMapwithoutid();
+  final datajson = await httpput(data, id);
+  final datamap = jsonDecode(datajson);
+  final updateuser = User.fromMap(datamap);
+  rxUserDetail.state = updateuser;
   var listx = [...rxUserList.state];
-  listx.removeWhere((element) => element.id == id);
-  debugPrint(response.statusCode.toString());
-  rxUserList.state = listx;
+  var index = listx.indexWhere((element) => element.id == input.id);
+  listx.removeAt(index);
+  listx.insert(index, updateuser);
+  rxUserList.state = [...listx];
+
+  rxUserInput.refresh();
+  // debugPrint(result);
+
+  return updateuser;
+}
+
+Future<void> delet() async {
+  var id = rxSelectedId.state.toString();
+
+  var respons = await httpDelete(id);
+  if (respons == '240') {
+    var listx = [...rxUserList.state];
+    listx.removeWhere((element) => element.id.toString() == id);
+    rxUserList.state = listx;
+  }
 }

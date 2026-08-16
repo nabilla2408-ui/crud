@@ -12,6 +12,7 @@ void editx() {
   update.status = statusctrl.text;
   rxUserInput.state = update;
   userupdate.refresh();
+  // debugPrint('aaaaaaaa');
 }
 
 void reset() {
@@ -21,4 +22,6 @@ void reset() {
   genderctrl.text = userdetail.state.gender;
   statusctrl.text = userdetail.state.status;
   debugPrint('pppp');
+  debugPrint(rxUserDetail.toString());
+  debugPrint(userdetail.toString());
 }
